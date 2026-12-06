@@ -1,7 +1,7 @@
 /*******************************************************************************
  * APAIT · Proyecto GEE · Grupo K · Script 04
- * RESULTADOS: MAPAS DEL MÁXIMO Y DE LOS DOS MÍNIMOS, FRECUENCIA DE AGUA,
- * DESGLOSE POR TRAMOS Y MAPA FINAL
+ * RESULTADOS: COMPARACIÓN DE LOS DOS MÍNIMOS, DESGLOSE POR TRAMOS Y
+ * FRECUENCIA DE AGUA
  *
  * Embalse de Giribaile (río Guadalimar, Jaén), periodo 2017–2025.
  * Base: sesion_2b.js (bloques 6 y 7), sesion_2d.js (limpieza),
@@ -12,7 +12,13 @@
  *   FECHA_MIN_1820   fecha de mínima superficie de 2018–2020
  *   FECHA_MIN_2224   fecha de mínima superficie de 2022–2024
  *
- * Genera las cifras y figuras de la diapositiva 4 (Resultados).
+ * Es el script del vídeo (diapositiva 5):
+ *   - superficie con limpieza en las tres fechas (1362, 670 y 516 ha)
+ *   - mapa de comparación de los dos mínimos (516, 692 y 154 ha) con leyenda
+ *     (captura: figuras/05_video_minimos_gee.png)
+ *   - superficie descubierta por tramos de 2 km desde la presa
+ *   - mapa de frecuencia de agua (pedido en el enunciado del grupo K)
+ *   - exportación del mapa de comparación en EPSG:25830
  ******************************************************************************/
 
 // ===== 0. ZONA DE ESTUDIO Y PARÁMETROS ======================================
@@ -36,7 +42,6 @@ if (FECHA_MAXIMO === 'AAAA-MM-DD') {
 }
 
 Map.centerObject(aoi, 12);
-Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['yellow']}, '0. AOI', false);
 
 // ===== 1. ZONA, COLECCIÓN Y MOSAICOS DIARIOS ================================
 var zona = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('max_extent')
@@ -77,14 +82,6 @@ var aguaMax = aguaLimpia(FECHA_MAXIMO);
 var agua18  = aguaLimpia(FECHA_MIN_1820);
 var agua22  = aguaLimpia(FECHA_MIN_2224);
 
-var visImg = {bands: ['B8', 'B11', 'B4'], min: 0, max: 0.4};
-Map.addLayer(imagenDia(FECHA_MAXIMO),   visImg, '2a. Imagen máximo (' + FECHA_MAXIMO + ')', false);
-Map.addLayer(imagenDia(FECHA_MIN_1820), visImg, '2b. Imagen mínimo 2018–2020 (' + FECHA_MIN_1820 + ')', false);
-Map.addLayer(imagenDia(FECHA_MIN_2224), visImg, '2c. Imagen mínimo 2022–2024 (' + FECHA_MIN_2224 + ')', false);
-Map.addLayer(aguaMax.selfMask(), {palette: ['08306b']}, '2d. Agua en el máximo', false);
-Map.addLayer(agua18.selfMask(),  {palette: ['2171b5']}, '2e. Agua en el mínimo 2018–2020', false);
-Map.addLayer(agua22.selfMask(),  {palette: ['6baed6']}, '2f. Agua en el mínimo 2022–2024', false);
-
 // ===== 3. SUPERFICIES (sesion_3_1.js) =======================================
 var HA = ee.Image.pixelArea().divide(1e4).rename('ha');
 function haAgua(m) {
@@ -92,32 +89,15 @@ function haAgua(m) {
     reducer: ee.Reducer.sum(), geometry: aoi, scale: ESCALA, maxPixels: 1e10, tileScale: 4
   }).get('ha')).round();
 }
-// Fracción de la zona con dato en cada fecha (si es < 0,95 la cifra no vale)
-function fraccionValida(m) {
-  var d = m.mask().rename('v').multiply(HA).updateMask(zona).reduceRegion({
-    reducer: ee.Reducer.sum(), geometry: aoi, scale: ESCALA, maxPixels: 1e10, tileScale: 4
-  }).get('v');
-  var z = zona.multiply(HA).rename('v').reduceRegion({
-    reducer: ee.Reducer.sum(), geometry: aoi, scale: ESCALA, maxPixels: 1e10, tileScale: 4
-  }).get('v');
-  return ee.Number(d).divide(z);
-}
-
 var tablaFechas = ee.FeatureCollection([
-  ee.Feature(null, {caso: 'Máximo 2017–2025',  fecha: FECHA_MAXIMO,   ha: haAgua(aguaMax), valido: fraccionValida(aguaMax)}),
-  ee.Feature(null, {caso: 'Mínimo 2018–2020',  fecha: FECHA_MIN_1820, ha: haAgua(agua18),  valido: fraccionValida(agua18)}),
-  ee.Feature(null, {caso: 'Mínimo 2022–2024',  fecha: FECHA_MIN_2224, ha: haAgua(agua22),  valido: fraccionValida(agua22)})
+  ee.Feature(null, {caso: 'Máximo 2017–2025', fecha: FECHA_MAXIMO,   ha: haAgua(aguaMax)}),
+  ee.Feature(null, {caso: 'Mínimo 2018–2020', fecha: FECHA_MIN_1820, ha: haAgua(agua18)}),
+  ee.Feature(null, {caso: 'Mínimo 2022–2024', fecha: FECHA_MIN_2224, ha: haAgua(agua22)})
 ]).map(function (f) {
   return f.set('pct_superficie_oficial',
     ee.Number(f.get('ha')).divide(SUPERFICIE_OFICIAL_HA).multiply(100));
 });
 print('3. Superficie de agua en las fechas clave (con limpieza):', tablaFechas);
-print(ui.Chart.feature.byFeature({features: tablaFechas, xProperty: 'caso', yProperties: ['ha']})
-  .setChartType('ColumnChart').setOptions({
-    title: '3. Superficie de agua en Giribaile (Sentinel-2 L1C, MNDWI)',
-    vAxis: {title: 'ha', minValue: 0}, legend: {position: 'none'}, colors: ['2171b5'],
-    hAxis: {textStyle: {fontSize: 10}}
-  }));
 
 // ===== 4. ZONAS AL DESCUBIERTO EN CADA MÍNIMO ================================
 // Respecto al máximo: 1 = agua en los dos mínimos, 2 = descubierto solo en
@@ -158,8 +138,6 @@ print('4. Hectáreas por categoría:', haCat);
 // mínimo por tramos de 2 km de distancia (en línea recta) a la presa.
 var distancia = ee.FeatureCollection([ee.Feature(PRESA)]).distance(40000);
 var tramo = distancia.divide(TRAMO_M).floor().multiply(TRAMO_M / 1000).toInt().rename('tramo');
-Map.addLayer(tramo.updateMask(zona), {min: 0, max: 16, palette: ['f7fbff', '08306b']},
-  '5. Tramos de 2 km desde la presa', false);
 
 var gruposTramo = ee.List(HA.multiply(d18.unmask(0)).rename('d18')
   .addBands(HA.multiply(d22.unmask(0)).rename('d22'))
@@ -206,13 +184,11 @@ var frec1820  = frecuencia('2018-01-01', '2021-01-01');
 var frec2224  = frecuencia('2022-01-01', '2025-01-01');
 var visFrec = {min: 0, max: 100, palette: ['ffffcc', '41b6c4', '081d58']};
 Map.addLayer(frecTotal, visFrec, '6a. Frecuencia de agua 2017–2025 (%)', false);
-Map.addLayer(frec1820,  visFrec, '6b. Frecuencia de agua 2018–2020 (%)', false);
-Map.addLayer(frec2224,  visFrec, '6c. Frecuencia de agua 2022–2024 (%)', false);
 Map.addLayer(frec2224.subtract(frec1820),
   {min: -60, max: 60, palette: ['b2182b', 'f7f7f7', '2166ac']},
-  '6d. Diferencia de frecuencia 2022–24 menos 2018–20 (rojo = menos agua)', false);
+  '6b. Diferencia de frecuencia 2022–24 menos 2018–20 (rojo = menos agua)', false);
 
-// ===== 7. MAPA FINAL, LEYENDA Y PANEL (sesion_3_4.js) ========================
+// ===== 7. MAPA FINAL Y LEYENDA (sesion_3_4.js) ===============================
 Map.setOptions('SATELLITE');
 Map.addLayer(ee.Image().paint(PRESA.buffer(150), 0, 3), {palette: ['000000']}, '7. Presa');
 
@@ -228,46 +204,10 @@ leyenda.add(ui.Label('Sentinel-2 L1C · MNDWI · máximo ' + FECHA_MAXIMO,
   {fontSize: '11px', color: '555555'}));
 Map.add(leyenda);
 
-var panel = ui.Panel({style: {width: '330px', padding: '10px'}});
-panel.add(ui.Label('Embalse de Giribaile (Jaén), 2017–2025', {fontSize: '18px', fontWeight: 'bold'}));
-panel.add(ui.Label('Sentinel-2 L1C + Cloud Score+ · MNDWI > ' + UMBRAL_MNDWI +
-  ' (Otsu) · zona: JRC max_extent'));
-var etiqueta = ui.Label('Calculando superficies...', {fontSize: '14px', color: '08306b'});
-panel.add(etiqueta);
-tablaFechas.evaluate(function (fc, error) {
-  if (error) { etiqueta.setValue('Error: ' + error); return; }
-  etiqueta.setValue(fc.features.map(function (f) {
-    return f.properties.caso + ' (' + f.properties.fecha + '): ' +
-      Math.round(f.properties.ha).toLocaleString('es-ES') + ' ha';
-  }).join(' · '));
-});
-panel.add(ui.Chart.feature.byFeature({features: tablaFechas, xProperty: 'caso', yProperties: ['ha']})
-  .setChartType('ColumnChart')
-  .setOptions({title: 'Superficie de agua (ha)', legend: {position: 'none'}, colors: ['2171b5']}));
-panel.add(ui.Label('APAIT · Grupo K · Grado en Ingeniería Informática', {fontSize: '11px', color: '888888'}));
-ui.root.insert(0, panel);
-
-// ===== 8. EXPORTACIONES (EPSG:25830, ETRS89 / UTM 30N) ========================
+// ===== 8. EXPORTACIÓN DEL MAPA (EPSG:25830, ETRS89 / UTM 30N) ================
 var CRS = 'EPSG:25830';
 Export.image.toDrive({
   image: categorias, description: 'giribaile_categorias_minimos', folder: 'APAIT_GrupoK',
   region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10
 });
-Export.image.toDrive({
-  image: frecTotal.addBands(frec1820.rename('frec_1820')).addBands(frec2224.rename('frec_2224')).toFloat(),
-  description: 'giribaile_frecuencia_agua', folder: 'APAIT_GrupoK',
-  region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10
-});
-Export.table.toDrive({
-  collection: tablaFechas, description: 'giribaile_superficies_fechas_clave', folder: 'APAIT_GrupoK',
-  fileFormat: 'CSV', selectors: ['caso', 'fecha', 'ha', 'valido', 'pct_superficie_oficial']
-});
-Export.table.toDrive({
-  collection: porTramo, description: 'giribaile_descubierto_por_tramo', folder: 'APAIT_GrupoK',
-  fileFormat: 'CSV', selectors: ['tramo', 'ha_descubiertas_1820', 'ha_descubiertas_2224']
-});
-Export.table.toDrive({
-  collection: haCat, description: 'giribaile_ha_por_categoria', folder: 'APAIT_GrupoK',
-  fileFormat: 'CSV', selectors: ['nombre', 'ha']
-});
-print('8. Exportaciones preparadas: pestaña Tasks → Run en cada una.');
+print('8. Exportación preparada: pestaña Tasks → Run.');

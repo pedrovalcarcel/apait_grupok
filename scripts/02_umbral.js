@@ -1,17 +1,17 @@
 /*******************************************************************************
  * APAIT · Proyecto GEE · Grupo K · Script 02
- * MÉTODO: ÍNDICE, HISTOGRAMA, UMBRAL DE OTSU Y LIMPIEZA
+ * MÉTODO: HISTOGRAMA Y UMBRAL DE OTSU
  *
  * Embalse de Giribaile (río Guadalimar, Jaén), periodo 2017–2025.
- * Base: sesion_2a.js (índices), sesion_2b.js (mosaicos diarios y zona JRC),
- *       sesion_2c.js (histograma y Otsu) y sesion_2d.js (limpieza).
+ * Base: sesion_2b.js (mosaicos diarios y zona JRC) y sesion_2c.js (histograma
+ *       y Otsu).
  *
- * Genera las cifras y figuras de la diapositiva 3 (Método):
- *   - MNDWI frente a NDWI en una fecha de ejemplo
+ * Genera las cifras de la diapositiva 3 (Método):
  *   - histograma de MNDWI y umbral de Otsu frente al de la bibliografía (0)
+ *     en una fecha de ejemplo
  *   - umbral de Otsu en una fecha despejada de finales de verano de cada año
- *     y su MEDIANA, que es el umbral fijo que usa la serie (script 03)
- *   - efecto de la limpieza (moda 3x3 y grupos pequeños) en hectáreas
+ *     y su MEDIANA (0,156), que es el umbral fijo de los scripts 03, 04 y 05
+ *   - exporta datos/giribaile_umbrales_otsu.csv (figuras/03_metodo_otsu.png)
  ******************************************************************************/
 
 // ===== 0. ZONA DE ESTUDIO Y PARÁMETROS ======================================
@@ -23,18 +23,15 @@ var FIN    = '2026-01-01';
 var ANIOS  = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 var ESCALA = 20;                 // m (B11 es de 20 m)
 var UMBRAL_BIBLIO = 0;           // MNDWI > 0 = agua (Xu, 2006)
-var MIN_PIXELES = 25;            // 25 píxeles de 20 m = 1 ha
 // Ventana de calibración: finales de verano, cuando el vaso tiene orilla
 // descubierta y el histograma es bimodal (agua / suelo)
 var VERANO = [[8, 1], [10, 1]];  // del 1 de agosto al 1 de octubre
 
 Map.centerObject(aoi, 12);
-Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['yellow']}, '0. AOI');
 
 // ===== 1. ZONA JRC Y MOSAICOS DIARIOS (igual que sesion_2b.js) ================
 var zona = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('max_extent')
   .clip(aoi).selfMask().rename('zona');
-Map.addLayer(zona, {palette: ['00ffff'], opacity: 0.4}, '1. Zona de análisis (JRC max_extent)', false);
 
 var S2TOA = ee.ImageCollection('COPERNICUS/S2_HARMONIZED');      // L1C (ver script 01)
 var CS    = ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED');
@@ -109,22 +106,16 @@ function fechaDespejada(ini, fin) {
     .get(0);
 }
 
-// ===== 3. FECHA DE EJEMPLO: ÍNDICES, HISTOGRAMA Y DOS UMBRALES ===============
+// ===== 3. FECHA DE EJEMPLO: HISTOGRAMA Y DOS UMBRALES =========================
 var FECHA_EJEMPLO = fechaDespejada('2023-08-01', '2023-10-01');   // sequía 2022–2024
 print('3. Fecha de ejemplo:', FECHA_EJEMPLO);
 var ejemplo = imagenDia(FECHA_EJEMPLO);
 Map.addLayer(ejemplo, {bands: ['B8', 'B11', 'B4'], min: 0, max: 0.4}, '3a. Imagen de ejemplo (agua en negro)');
 
-// 3a. Índice: MNDWI (verde–SWIR) frente a NDWI (verde–NIR, McFeeters)
 var mEj = mndwi(ejemplo);
-var nEj = ejemplo.normalizedDifference(['B3', 'B8']).rename('NDWI');
-var visIdx = {min: -0.6, max: 0.6, palette: ['ffffff', '00ffff', '0000ff']};
-Map.addLayer(mEj.updateMask(zona), visIdx, '3b. MNDWI en la zona');
-Map.addLayer(nEj.updateMask(zona), visIdx, '3c. NDWI en la zona', false);
-print('3. ha de agua con MNDWI > 0:', ha(mEj.gt(0).updateMask(zona)));
-print('3. ha de agua con NDWI > 0:',  ha(nEj.gt(0).updateMask(zona)));
+Map.addLayer(mEj.updateMask(zona), {min: -0.6, max: 0.6, palette: ['ffffff', '00ffff', '0000ff']},
+  '3b. MNDWI en la zona');
 
-// 3b. Histograma y umbral de Otsu
 print(ui.Chart.image.histogram({
   image: mEj.updateMask(zona), region: aoi, scale: ESCALA, maxBuckets: 200, maxPixels: 1e9
 }).setOptions({
@@ -140,7 +131,7 @@ var aguaOtsu   = mEj.gt(umbralEj).updateMask(zona).rename('agua');
 // 1 = solo bibliografía, 2 = solo Otsu, 3 = ambos
 Map.addLayer(aguaBiblio.add(aguaOtsu.multiply(2)).selfMask(),
   {min: 1, max: 3, palette: ['ffd700', 'ff00ff', '0000ff']},
-  '3d. Comparación (amarillo: solo 0 · rosa: solo Otsu · azul: ambos)');
+  '3c. Comparación (amarillo: solo 0 · rosa: solo Otsu · azul: ambos)');
 print('3. ha de agua con umbral 0:', ha(aguaBiblio));
 print('3. ha de agua con Otsu:', ha(aguaOtsu));
 
@@ -195,33 +186,7 @@ tablaOtsu.evaluate(function (fc, error) {
   }));
 });
 
-// ===== 5. LIMPIEZA (sesion_2d.js) Y SU EFECTO ================================
-// unmask(0): los píxeles sin dato pasan a 0 para que la morfología funcione
-var bruta = mEj.gt(umbralEj).updateMask(zona).unmask(0).clip(aoi).rename('m');
-var moda  = bruta.focalMode({radius: 1, kernelType: 'square', units: 'pixels'});
-var tam   = moda.selfMask().connectedPixelCount({maxSize: 100, eightConnected: true});
-var limpia = moda.updateMask(tam.gte(MIN_PIXELES)).unmask(0).clip(aoi);
-Map.addLayer(bruta.selfMask(),  {palette: ['00ffff']}, '5a. Agua bruta', false);
-Map.addLayer(moda.selfMask(),   {palette: ['1e90ff']}, '5b. Moda 3x3', false);
-Map.addLayer(limpia.selfMask(), {palette: ['0000cd']}, '5c. Sin grupos < 1 ha', false);
-Map.addLayer(bruta.and(limpia.not()).selfMask(), {palette: ['ff0000']},
-  '5d. Píxeles que quita la limpieza (charcas, orillas)', false);
-
-var pasos = ee.FeatureCollection([
-  ee.Feature(null, {paso: '1. Bruta',             ha: ha(bruta)}),
-  ee.Feature(null, {paso: '2. Moda 3x3',          ha: ha(moda)}),
-  ee.Feature(null, {paso: '3. Sin grupos < 1 ha', ha: ha(limpia)})
-]);
-print('5. Superficie tras cada paso de limpieza:', pasos);
-print(ui.Chart.feature.byFeature({features: pasos, xProperty: 'paso', yProperties: ['ha']})
-  .setChartType('ColumnChart')
-  .setOptions({title: '5. Superficie de agua tras cada paso de limpieza (ha)',
-               legend: {position: 'none'}, colors: ['0000cd']}));
-// Si la diferencia es pequeña (< 1–2 %), la serie (03) se calcula sin limpieza:
-// las operaciones focales en ~700 fechas agotarían la memoria (sesion_2b.js).
-// La limpieza sí se aplica a los mapas de las fechas extremas (script 04).
-
-// ===== 6. EXPORTAR LA TABLA DE UMBRALES ======================================
+// ===== 5. EXPORTAR LA TABLA DE UMBRALES ======================================
 Export.table.toDrive({
   collection: tablaOtsu, description: 'giribaile_umbrales_otsu', folder: 'APAIT_GrupoK',
   fileFormat: 'CSV', selectors: ['anio', 'fecha', 'umbral_otsu', 'ha_umbral_0', 'ha_umbral_otsu']

@@ -5,8 +5,8 @@ Lee la tabla exportada por scripts/03_serie.js y, si existen, los volúmenes
 oficiales y la serie mensual de JRC exportada por scripts/05_validacion.js.
 
 No escribe ningún archivo: imprime en la consola las cifras de la
-presentación (fechas clave para los scripts 04 y 05, resumen anual y
-comparación con el MITECO y JRC). analisis/figuras.py usa su función
+presentación (fechas clave para los scripts 04 y 05 y comparación con el
+MITECO y JRC). analisis/figuras.py usa su función
 serie_filtrada() para dibujar las gráficas.
 
 Uso (desde la raíz del repositorio):
@@ -132,11 +132,6 @@ def serie_filtrada():
 def main() -> None:
     df, validas, serie = serie_filtrada()
 
-    anual = serie.groupby("anio")["ha_agua"].agg(["count", "min", "max", "mean"]).round(0)
-    anual.insert(0, "dias_con_imagen", df.groupby("anio").size())
-    anual = anual.rename(columns={"count": "fechas_validas", "min": "ha_min", "max": "ha_max",
-                                  "mean": "ha_media"})
-
     ext = extremos(serie)
     lineas = [
         "RESUMEN · Embalse de Giribaile 2017–2025",
@@ -155,7 +150,6 @@ def main() -> None:
     if "Mínimo 2018–2020" in ext and "Mínimo 2022–2024" in ext:
         a, b = ext["Mínimo 2018–2020"]["ha_agua"], ext["Mínimo 2022–2024"]["ha_agua"]
         lineas.append(f"Mínimo 2022–2024 respecto al de 2018–2020: {b - a:+.0f} ha ({(b / a - 1) * 100:+.1f} %)")
-    lineas += ["", "== Resumen anual ==", anual.to_string()]
 
     analisis_volumen(serie, lineas)
     analisis_jrc(serie, lineas)
