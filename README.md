@@ -43,13 +43,11 @@ Python: `pip install -r analisis/requirements.txt`, y los scripts se ejecutan de
 | --- | --- | --- |
 | 1 | `scripts/01_datos.js` | Zona JRC (2281 ha) y comprobación del AOI; escenas L1C y L2A por año |
 | 2 | `scripts/02_umbral.js` + Tasks | Histograma y Otsu frente al umbral 0; Otsu de cada año y su mediana → `datos/giribaile_umbrales_otsu.csv` |
-| 3 | Copiar la mediana (0,156) en `UMBRAL_MNDWI` de los scripts 03, 04 y 05 | |
-| 4 | `scripts/03_serie.js` + Tasks | Serie de superficie 2017–2025 → `datos/giribaile_serie_agua.csv` |
-| 5 | `python analisis/analisis_serie.py` | Imprime las fechas clave, las cifras de cada periodo y la comparación con el MITECO y JRC (no escribe archivos) |
-| 6 | Copiar las fechas clave en `scripts/04_resultados.js` y `scripts/05_validacion.js` | |
-| 7 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 |
-| 8 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → `datos/giribaile_jrc_mensual.csv` |
-| 9 | `python analisis/figuras.py` | Las gráficas de la presentación → `figuras/` |
+| 3 | `scripts/03_serie.js` + Tasks | Serie de superficie 2017–2025 → `datos/giribaile_serie_agua.csv` |
+| 4 | `python analisis/analisis_serie.py` | Imprime las fechas clave, las cifras de cada periodo y la comparación con el MITECO y JRC (no escribe archivos) |
+| 5 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 |
+| 6 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → `datos/giribaile_jrc_mensual.csv` |
+| 7 | `python analisis/figuras.py` | Las gráficas de la presentación → `figuras/` |
 
 ## Qué hace cada script
 
@@ -60,6 +58,8 @@ Python: `pip install -r analisis/requirements.txt`, y los scripts se ejecutan de
 | `03_serie.js` | Escenas, días y superficie de la zona | | `giribaile_serie_agua` |
 | `04_resultados.js` | Superficie con limpieza en las tres fechas; ha por categoría; ha por tramo | 4 Comparación de los dos mínimos · 6a Frecuencia de agua 2017–2025 · 6b Diferencia de frecuencia · 7 Presa (+ leyenda) | `giribaile_categorias_minimos` (GeoTIFF) |
 | `05_validacion.js` | Matriz, exactitudes, kappa; ha de acuerdo con JRC; Random Forest | 1 Imagen de validación · 3 Errores · 5 Acuerdo con JRC | `giribaile_jrc_mensual` |
+
+El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05. Solo hay que actualizarlos si se cambia el AOI o el periodo: el umbral sale del script 02 y las fechas, de la consola de `analisis_serie.py`
 
 ## Figuras de la presentación
 
