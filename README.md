@@ -49,6 +49,8 @@ Python: `pip install -r analisis/requirements.txt`, y los scripts se ejecutan de
 | 6 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → `datos/giribaile_jrc_mensual.csv` |
 | 7 | `python analisis/figuras.py` | Las gráficas de la presentación → `figuras/` |
 
+El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05. Solo hay que actualizarlos si se cambia el AOI o el periodo: el umbral sale del script 02 y las fechas, de la consola de `analisis_serie.py`
+
 ## Qué hace cada script
 
 | Script | Consola | Capas del mapa | Exporta |
@@ -58,8 +60,6 @@ Python: `pip install -r analisis/requirements.txt`, y los scripts se ejecutan de
 | `03_serie.js` | Escenas, días y superficie de la zona | | `giribaile_serie_agua` |
 | `04_resultados.js` | Superficie con limpieza en las tres fechas; ha por categoría; ha por tramo | 4 Comparación de los dos mínimos · 6a Frecuencia de agua 2017–2025 · 6b Diferencia de frecuencia · 7 Presa (+ leyenda) | `giribaile_categorias_minimos` (GeoTIFF) |
 | `05_validacion.js` | Matriz, exactitudes, kappa; ha de acuerdo con JRC; Random Forest | 1 Imagen de validación · 3 Errores · 5 Acuerdo con JRC | `giribaile_jrc_mensual` |
-
-El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05. Solo hay que actualizarlos si se cambia el AOI o el periodo: el umbral sale del script 02 y las fechas, de la consola de `analisis_serie.py`
 
 ## Figuras de la presentación
 
