@@ -37,10 +37,6 @@ var FECHA_MAXIMO   = '2019-05-04';   // consola de analisis/analisis_serie.py
 var FECHA_MIN_1820 = '2020-10-15';   // consola de analisis/analisis_serie.py
 var FECHA_MIN_2224 = '2022-10-05';   // consola de analisis/analisis_serie.py
 
-if (FECHA_MAXIMO === 'AAAA-MM-DD') {
-  throw new Error('Rellenad FECHA_MAXIMO, FECHA_MIN_1820 y FECHA_MIN_2224 con las fechas que imprime analisis/analisis_serie.py');
-}
-
 Map.centerObject(aoi, 12);
 
 // ===== 1. ZONA, COLECCIÓN Y MOSAICOS DIARIOS ================================
