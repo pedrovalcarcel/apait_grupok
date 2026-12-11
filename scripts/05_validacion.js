@@ -12,7 +12,7 @@
  *
  * Genera las cifras de la diapositiva 6 (Validación):
  *   - matriz de confusión, exactitud global (94,2 %) y kappa (0,88)
- *   - acuerdo con JRC mensual y exportación de su serie (r = 0,986 en Python)
+ *   - acuerdo con JRC mensual y exportación de su serie (r = 0,986 en 06_analisis.js)
  *   - Random Forest frente al umbral (96,2 % los dos)
  ******************************************************************************/
 
@@ -25,7 +25,7 @@ var FIN    = '2026-01-01';
 var ESCALA = 20;
 var UMBRAL_MNDWI = 0.156;   // mediana de Otsu de 9 finales de verano (script 02, bloque 4)
 var MIN_PIXELES = 25;            // 25 píxeles de 20 m = 1 ha
-var FECHA_VALIDACION = '2022-10-05';  // FECHA_MIN_2224 de la consola de analisis/analisis_serie.py
+var FECHA_VALIDACION = '2022-10-05';  // FECHA_MIN_2224 de la consola de scripts/06_analisis.js
 var FECHA_JRC        = '2020-10-15';  // FECHA_MIN_1820 (JRC mensual llega hasta 2021)
 var ASSET_PUNTOS = 'users/pablo2005casvi/giribaile_puntos_validacion';   // compartido en lectura
 
@@ -109,7 +109,7 @@ var haAcuerdo = ee.List(HA.addBands(acuerdo).reduceRegion({
 }).get('groups'));
 print('5. ha por combinación (1 solo JRC · 2 solo nuestro · 3 ambos), a 30 m:', haAcuerdo);
 
-// Serie mensual JRC 2017–2021 en la zona (se compara con la nuestra en Python)
+// Serie mensual JRC 2017–2021 en la zona (se compara con la nuestra en 06_analisis.js)
 var serieJRC = ee.ImageCollection('JRC/GSW1_4/MonthlyHistory')
   .filterDate('2017-01-01', '2022-01-01')
   .map(function (m) {
@@ -125,10 +125,13 @@ var serieJRC = ee.ImageCollection('JRC/GSW1_4/MonthlyHistory')
       ha_observada_jrc: s.get('observado')
     });
   });
-// ===== 6. EXPORTAR LA SERIE MENSUAL DE JRC ==================================
-Export.table.toDrive({
-  collection: serieJRC, description: 'giribaile_jrc_mensual', folder: 'APAIT_GrupoK',
-  fileFormat: 'CSV', selectors: ['mes', 'ha_agua_jrc', 'ha_observada_jrc']
+// ===== 6. EXPORTAR LA SERIE MENSUAL DE JRC (como asset, para 06_analisis.js) ==
+Export.table.toAsset({
+  // Un asset no admite filas sin geometría: se les pone el punto de la presa
+  collection: ee.FeatureCollection(serieJRC).select(['mes', 'ha_agua_jrc', 'ha_observada_jrc'])
+    .map(function (f) { return ee.Feature(f).setGeometry(ee.Geometry.Point([-3.5115, 38.0929])); }),
+  description: 'giribaile_jrc_mensual',
+  assetId: 'users/pablo2005casvi/giribaile_jrc_mensual'
 });
 
 // ===== 7. RANDOM FOREST FRENTE AL UMBRAL (mejora opcional del enunciado) ======

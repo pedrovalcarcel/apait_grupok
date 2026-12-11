@@ -41,7 +41,7 @@ var s2col = S2TOA.filterBounds(aoi).filterDate(INICIO, FIN)
   .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 70));
 var cscol = CS.filterBounds(aoi).filterDate(INICIO, FIN);
 
-function imagenDia(fecha) {                  // fecha: texto 'YYYY-MM-dd'
+function imagenDia(fecha) { // recibe una fecha y devuelve la imagen de un día lista para usar
   var f = ee.Date.parse('YYYY-MM-dd', fecha);
   var s2 = s2col.filterDate(f, f.advance(1, 'day')).mosaic();
   var cs = cscol.filterDate(f, f.advance(1, 'day')).mosaic();
@@ -51,16 +51,17 @@ function imagenDia(fecha) {                  // fecha: texto 'YYYY-MM-dd'
     .set('system:time_start', f.millis())
     .set('fecha', fecha);
 }
-function fechas(coleccion) {
+function fechas(coleccion) { // recibe una colección de imgs y devuelve una lista de días donde hay alguna img
   return coleccion.aggregate_array('system:time_start')
     .map(function (t) { return ee.Date(t).format('YYYY-MM-dd'); })
     .distinct();
 }
-var dias = fechas(s2col).filter(ee.Filter.inList('item', fechas(cscol)));
+var dias = fechas(s2col).filter(ee.Filter.inList('item', fechas(cscol))); // lista de días procesables
 
-function mndwi(img) { return img.normalizedDifference(['B3', 'B11']).rename('MNDWI'); }
+function mndwi(img) { return img.normalizedDifference(['B3', 'B11']).rename('MNDWI'); } 
 
 // ===== 2. FUNCIÓN DE OTSU (sesion_2c.js) =====================================
+// Busca el valor que maximiza la varianza entre las dos clases del histograma.
 function otsu(histograma) {
   histograma = ee.Dictionary(histograma);
   var cuentas = ee.Array(histograma.get('histogram'));
@@ -165,7 +166,7 @@ var tablaOtsu = ee.FeatureCollection(ee.List(ANIOS).map(function (a) {
 print('4. Calculando el umbral de Otsu de cada año (1–3 min)...');
 tablaOtsu.evaluate(function (fc, error) {
   if (error) {
-    print('4. Error o tiempo agotado: lanzad la exportación giribaile_umbrales_otsu (Tasks)', error);
+    print('4. Error o tiempo agotado: lanza la exportación giribaile_umbrales_otsu (Tasks)', error);
     return;
   }
   var filas = fc.features.map(function (f) { return f.properties; });
@@ -176,7 +177,7 @@ tablaOtsu.evaluate(function (fc, error) {
     print('4. ' + p.anio + ' · ' + p.fecha + ' · Otsu = ' + p.umbral_otsu.toFixed(3) +
       ' · ' + p.ha_umbral_0 + ' ha (umbral 0) · ' + p.ha_umbral_otsu + ' ha (Otsu)');
   });
-  print('4. UMBRAL PARA LA SERIE (mediana de Otsu) → copiadlo en UMBRAL_MNDWI de 03, 04 y 05: ' +
+  print('4. UMBRAL PARA LA SERIE (mediana de Otsu): ' +
     mediana.toFixed(3));
   var datosGrafico = [['Año', 'Umbral de Otsu']].concat(
     filas.map(function (p) { return [String(p.anio), p.umbral_otsu]; }));

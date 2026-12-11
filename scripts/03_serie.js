@@ -5,9 +5,9 @@
  * Embalse de Giribaile (río Guadalimar, Jaén).
  * Base: sesion_2b.js (bloques 1, 2, 4 y 8), adaptado a 9 años.
  *
- * Exporta la serie (datos/giribaile_serie_agua.csv), que analizan
- * analisis/analisis_serie.py (máximo, mínimos de 2018–2020 y de 2022–2024,
- * relación con el volumen) y analisis/figuras.py (figuras 02, 04 y 06).
+ * Exporta la serie como asset (users/pablo2005casvi/giribaile_serie_agua),
+ * que analiza scripts/06_analisis.js (máximo, mínimos de 2018–2020 y de
+ * 2022–2024, relación con el volumen y gráficas 02, 04 y 06).
  * Con 9 años no se dibuja en la consola: se exporta (pestaña Tasks → Run).
  ******************************************************************************/
 
@@ -84,9 +84,13 @@ var serieTodas = ee.FeatureCollection(porDia.map(superficieAgua));
 
 // ===== 4. EXPORTAR LA SERIE ==================================================
 // Se exportan TODAS las fechas con su fracción válida: el filtro del 95 % se
-// aplica en analisis_serie.py y así queda documentado cuántas fechas descarta.
-Export.table.toDrive({
-  collection: serieTodas, description: 'giribaile_serie_agua', folder: 'APAIT_GrupoK',
-  fileFormat: 'CSV', selectors: ['fecha', 'ha_agua', 'ha_valida', 'fraccion_valida']
+// aplica en 06_analisis.js y así queda documentado cuántas fechas descarta.
+// Se exporta como asset para que 06_analisis.js la lea sin salir de GEE.
+Export.table.toAsset({
+  // Un asset no admite filas sin geometría: se les pone el punto de la presa
+  collection: serieTodas.select(['fecha', 'ha_agua', 'ha_valida', 'fraccion_valida'])
+    .map(function (f) { return f.setGeometry(ee.Geometry.Point([-3.5115, 38.0929])); }),
+  description: 'giribaile_serie_agua',
+  assetId: 'users/pablo2005casvi/giribaile_serie_agua'
 });
-print('4. Exportación preparada: pestaña Tasks → Run. Guardad el CSV en datos/ del repositorio.');
+print('4. Exportación preparada: pestaña Tasks → Run. Queda como asset para 06_analisis.js.');

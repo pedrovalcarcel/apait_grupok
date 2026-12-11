@@ -7,7 +7,7 @@
  * Base: sesion_2b.js (bloques 6 y 7), sesion_2d.js (limpieza),
  *       sesion_3_1.js (superficies agrupadas) y sesion_3_4.js (mapa final).
  *
- * Las tres fechas salen de la consola de analisis/analisis_serie.py:
+ * Las tres fechas salen de la consola de scripts/06_analisis.js:
  *   FECHA_MAXIMO     fecha de máxima superficie de 2017–2025
  *   FECHA_MIN_1820   fecha de mínima superficie de 2018–2020
  *   FECHA_MIN_2224   fecha de mínima superficie de 2022–2024
@@ -33,9 +33,9 @@ var UMBRAL_MNDWI = 0.156;   // mediana de Otsu de 9 finales de verano (script 02
 var MIN_PIXELES = 25;            // 25 píxeles de 20 m = 1 ha
 var TRAMO_M = 2000;              // tramos de 2 km de distancia a la presa
 var SUPERFICIE_OFICIAL_HA = 2493;
-var FECHA_MAXIMO   = '2019-05-04';   // consola de analisis/analisis_serie.py
-var FECHA_MIN_1820 = '2020-10-15';   // consola de analisis/analisis_serie.py
-var FECHA_MIN_2224 = '2022-10-05';   // consola de analisis/analisis_serie.py
+var FECHA_MAXIMO   = '2019-05-04';   // consola de scripts/06_analisis.js
+var FECHA_MIN_1820 = '2020-10-15';   // consola de scripts/06_analisis.js
+var FECHA_MIN_2224 = '2022-10-05';   // consola de scripts/06_analisis.js
 
 Map.centerObject(aoi, 12);
 
