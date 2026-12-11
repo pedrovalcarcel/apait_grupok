@@ -1,8 +1,7 @@
 /*******************************************************************************
- * APAIT · Proyecto GEE · Grupo K · Script 06 (ALTERNATIVA: TODO EN GEE)
+ * APAIT · Proyecto GEE · Grupo K · Script 06
  * ANÁLISIS DE LA SERIE Y GRÁFICAS
  *
- * Sustituye a analisis/analisis_serie.py y analisis/figuras.py.
  * Lee tres tablas como assets:
  *   - la serie de 03_serie.js           (Export.table.toAsset en vez de toDrive)
  *   - la serie mensual de 05_validacion  (Export.table.toAsset en vez de toDrive)
