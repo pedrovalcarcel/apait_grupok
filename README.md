@@ -44,7 +44,7 @@ Todo se ejecuta en el [Code Editor](https://code.earthengine.google.com/): se pe
 | 3 | `scripts/03_serie.js` + Tasks | Superficie de agua de los 491 días con imagen → asset `giribaile_serie_agua` |
 | 4 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → asset `giribaile_jrc_mensual` |
 | 5 | `scripts/06_analisis.js` | Filtrado de la serie, fechas clave, comparación con el MITECO y con JRC, y las gráficas de las diapositivas 2, 4 y 6 |
-| 6 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 (script del vídeo) |
+| 6 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 (mapa de la diapositiva 5) |
 
 El 05 se ejecuta antes que el 06 porque el 06 lee la serie de JRC que exporta el 05. El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05: solo hay que actualizarlos si se cambia el AOI o el periodo. El umbral sale del script 02 y las fechas, de la consola de `06_analisis.js`.
 
@@ -75,7 +75,7 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 | 2 | `02_datos_fechas_validas.png` | Gráfica de `06_analisis.js`: días con imagen y con > 95 % sin nubes |
 | 3 | `03_metodo_otsu.png` | Gráfica de `02_umbral.js`, bloque 4: Otsu de cada año y mediana |
 | 4 | `04_resultados_serie.png` | Gráfica de `06_analisis.js`: serie de superficie |
-| 5 | `05_video_minimos_gee.png` | Captura de `04_resultados.js`, capa 4, recortada sin la leyenda (que se rehace en la diapositiva). Es un fotograma del vídeo |
+| 5 | `05_video_minimos_gee.png` | Captura de `04_resultados.js`, capa 4, recortada sin la leyenda (que se rehace en la diapositiva) |
 | 6 | `06_validacion_volumen.png` | Gráfica de `06_analisis.js`: superficie frente a volumen |
 
 ## Cifras de la presentación
