@@ -179,11 +179,20 @@ tablaOtsu.evaluate(function (fc, error) {
   });
   print('4. UMBRAL PARA LA SERIE (mediana de Otsu): ' +
     mediana.toFixed(3));
-  var datosGrafico = [['Año', 'Umbral de Otsu']].concat(
-    filas.map(function (p) { return [String(p.anio), p.umbral_otsu]; }));
-  print(ui.Chart(datosGrafico).setChartType('ColumnChart').setOptions({
-    title: '4. Umbral de Otsu del MNDWI a finales de verano de cada año',
-    vAxis: {title: 'umbral MNDWI'}, legend: {position: 'none'}, colors: ['1f78b4']
+  // Gráfica de la diapositiva 3: letra grande y la mediana como línea.
+  // Se descarga con ↗ (pestaña nueva) → Download PNG, con la ventana maximizada.
+  var LETRA = 44;
+  var datosGrafico = [['Año', 'Umbral de Otsu', 'Mediana ' + mediana.toFixed(3).replace('.', ',')]].concat(
+    filas.map(function (p) { return [String(p.anio), p.umbral_otsu, mediana]; }));
+  print(ui.Chart(datosGrafico).setChartType('ComboChart').setOptions({
+    title: 'Otsu del MNDWI · Sentinel-2 L1C, agosto de cada año',
+    fontSize: LETRA, titleTextStyle: {fontSize: LETRA, bold: true},
+    seriesType: 'bars',
+    series: {0: {color: '1f6fb2'}, 1: {type: 'line', color: 'c2410c', lineWidth: 5, lineDashStyle: [12, 8]}},
+    vAxis: {title: 'umbral MNDWI', textStyle: {fontSize: LETRA}, titleTextStyle: {fontSize: LETRA, italic: false}},
+    hAxis: {textStyle: {fontSize: LETRA}},
+    legend: {position: 'top', textStyle: {fontSize: LETRA}},
+    chartArea: {left: 190, top: 150, right: 40, bottom: 120}
   }));
 });
 
