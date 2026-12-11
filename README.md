@@ -22,67 +22,84 @@ Autores: Pablo Álvarez Avendaño · Javier Ustáriz García · Pedro Valcárcel
 
 ## Método
 
-Sentinel-2 L1C + Cloud Score+ → mosaico de cada día → MNDWI = (B3 − B11) / (B3 + B11) dentro de la extensión máxima histórica de JRC → agua si MNDWI > 0,156 (mediana del umbral de Otsu de 9 finales de verano) → hectáreas por fecha, solo con fechas con más del 95 % de la zona sin nubes → mapas de los mínimos y de frecuencia de agua → validación con puntos fotointerpretados, JRC mensual y volúmenes oficiales del MITECO.
+Sentinel-2 L1C + Cloud Score+ → mosaico de cada día → MNDWI = (B3 − B11) / (B3 + B11) dentro de la extensión máxima histórica de JRC → agua si MNDWI > 0,156 (mediana del umbral de Otsu de 9 finales de verano) → hectáreas por fecha, solo con fechas con más del 95 % de la zona sin nubes → mapas de los mínimos y de frecuencia de agua → validación con puntos fotointerpretados, JRC mensual y volúmenes oficiales del MITECO. Todo el trabajo se hace en Google Earth Engine: las tablas intermedias se guardan como assets y el análisis de la serie y las gráficas salen de `06_analisis.js`.
 
 ## Estructura
 
 ```
-scripts/     5 scripts de Google Earth Engine (se ejecutan en el Code Editor)
-analisis/    análisis y figuras en Python
-datos/       tablas exportadas desde GEE y volúmenes oficiales
-figuras/     las imágenes de la presentación, numeradas por diapositiva
+scripts/   6 scripts de Google Earth Engine (se ejecutan en el Code Editor, en orden)
+datos/     copias en CSV de las tablas y de los puntos, y los volúmenes oficiales del MITECO
+figuras/   las imágenes de la presentación (gráficas y capturas de GEE), numeradas por diapositiva
 ```
 
 ## Cómo reproducirlo
 
-Cada script de GEE funciona solo: se pega en el [Code Editor](https://code.earthengine.google.com/) y se pulsa **Run**. Las exportaciones se lanzan en la pestaña **Tasks**; los CSV van a la carpeta `APAIT_GrupoK` de Google Drive y de ahí a `datos/`.
+Todo se ejecuta en el [Code Editor](https://code.earthengine.google.com/): se pega cada script y se pulsa **Run**. Las exportaciones se lanzan en la pestaña **Tasks**.
 
-Python: `pip install -r analisis/requirements.txt`, y los scripts se ejecutan desde la raíz del repositorio.
-
-| Paso | Qué ejecutar | Qué da  |
+| Paso | Qué ejecutar | Qué da |
 | --- | --- | --- |
+| 0 | Subir `datos/volumen_oficial.csv` como asset de tabla (Assets → NEW → CSV file) | Asset `giribaile_volumen_oficial` |
 | 1 | `scripts/01_datos.js` | Zona JRC (2281 ha) y comprobación del AOI; escenas L1C y L2A por año |
-| 2 | `scripts/02_umbral.js` + Tasks | Histograma y Otsu frente al umbral 0; Otsu de cada año y su mediana → `datos/giribaile_umbrales_otsu.csv` |
-| 3 | `scripts/03_serie.js` + Tasks | Serie de superficie 2017–2025 → `datos/giribaile_serie_agua.csv` |
-| 4 | `python analisis/analisis_serie.py` | Imprime las fechas clave, las cifras de cada periodo y la comparación con el MITECO y JRC (no escribe archivos) |
-| 5 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 |
-| 6 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → `datos/giribaile_jrc_mensual.csv` |
-| 7 | `python analisis/figuras.py` | Las gráficas de la presentación → `figuras/` |
+| 2 | `scripts/02_umbral.js` + Tasks | Histograma y Otsu frente al umbral 0; Otsu de cada año, su mediana (0,156) y la gráfica de la diapositiva 3 → `datos/giribaile_umbrales_otsu.csv` |
+| 3 | `scripts/03_serie.js` + Tasks | Superficie de agua de los 491 días con imagen → asset `giribaile_serie_agua` |
+| 4 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → asset `giribaile_jrc_mensual` |
+| 5 | `scripts/06_analisis.js` | Filtrado de la serie, fechas clave, comparación con el MITECO y con JRC, y las gráficas de las diapositivas 2, 4 y 6 |
+| 6 | `scripts/04_resultados.js` | Comparación de los dos mínimos, tramos, frecuencia de agua; GeoTIFF en EPSG:25830 (script del vídeo) |
 
-El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05. Solo hay que actualizarlos si se cambia el AOI o el periodo: el umbral sale del script 02 y las fechas, de la consola de `analisis_serie.py`
+El 05 se ejecuta antes que el 06 porque el 06 lee la serie de JRC que exporta el 05. El umbral (0,156) y las fechas clave ya están escritos en los scripts 03, 04 y 05: solo hay que actualizarlos si se cambia el AOI o el periodo. El umbral sale del script 02 y las fechas, de la consola de `06_analisis.js`.
+
+Las gráficas se descargan desde la consola con el botón ↗ (pestaña nueva) → **Download PNG**, con la ventana del navegador maximizada.
 
 ## Qué hace cada script
 
 | Script | Consola | Capas del mapa | Exporta |
 | --- | --- | --- | --- |
 | `01_datos.js` | Superficie JRC frente a la oficial; agua JRC en la franja del borde; escenas L1C y L2A por año | 0 AOI · 1a Zona de análisis · 1b Franja del borde · 3 Imagen de ejemplo de verano de 2023 | |
-| `02_umbral.js` | Histograma, Otsu de la fecha de ejemplo; Otsu de cada año y mediana | 3a Imagen de ejemplo · 3b MNDWI · 3c Comparación umbral 0 / Otsu | `giribaile_umbrales_otsu` |
-| `03_serie.js` | Escenas, días y superficie de la zona | | `giribaile_serie_agua` |
-| `04_resultados.js` | Superficie con limpieza en las tres fechas; ha por categoría; ha por tramo | 4 Comparación de los dos mínimos · 6a Frecuencia de agua 2017–2025 · 6b Diferencia de frecuencia · 7 Presa (+ leyenda) | `giribaile_categorias_minimos` (GeoTIFF) |
-| `05_validacion.js` | Matriz, exactitudes, kappa; ha de acuerdo con JRC; Random Forest | 1 Imagen de validación · 3 Errores · 5 Acuerdo con JRC | `giribaile_jrc_mensual` |
+| `02_umbral.js` | Histograma y Otsu de la fecha de ejemplo; Otsu de cada año, mediana y gráfica con la mediana | 3a Imagen de ejemplo · 3b MNDWI · 3c Comparación umbral 0 / Otsu | `giribaile_umbrales_otsu` (CSV) |
+| `03_serie.js` | Escenas, días y superficie de la zona | | `giribaile_serie_agua` (asset) |
+| `04_resultados.js` | Superficie con limpieza en las tres fechas; ha por categoría; ha por tramo y su gráfica | 4 Comparación de los dos mínimos · 6a Frecuencia de agua 2017–2025 · 6b Diferencia de frecuencia · 7 Presa (+ leyenda) | `giribaile_categorias_minimos` (GeoTIFF) |
+| `05_validacion.js` | Matriz, exactitudes, kappa; ha de acuerdo con JRC; Random Forest | 1 Imagen de validación · 3 Errores · 5 Acuerdo con JRC | `giribaile_jrc_mensual` (asset) |
+| `06_analisis.js` | Días válidos y atípicos; fechas clave y −23 %; mínimos oficiales, r y recta con el volumen; comparación con JRC | | |
+
+### Por qué hay un asset intermedio
+
+La serie tiene 491 fechas. Calcularla y analizarla en el mismo script obliga a GEE a recalcular todas las imágenes cada vez y suele superar el tiempo límite. Por eso `03_serie.js` y `05_validacion.js` guardan sus tablas como assets, y `06_analisis.js` trabaja sobre ellas en segundos.
 
 ## Figuras de la presentación
 
-Cada archivo de `figuras/` es una imagen de la presentación, y su número es el de la diapositiva.
+Cada archivo de `figuras/` es una imagen de la presentación, y su número es el de la diapositiva. Todas salen de GEE.
 
 | Diapositiva | Archivo | Origen |
 | --- | --- | --- |
-| 1 | `01_portada_situacion_gee.png` | Captura de GEE: `01_datos.js`, capas 0 y 3 |
-| 2 | `02_datos_fechas_validas.png` | `analisis/figuras.py` con `datos/giribaile_serie_agua.csv` |
-| 3 | `03_metodo_otsu.png` | `analisis/figuras.py` con `datos/giribaile_umbrales_otsu.csv` |
-| 4 | `04_resultados_serie.png` | `analisis/figuras.py` con la serie filtrada |
-| 5 | `05_video_minimos_gee.png` | Captura de GEE: `04_resultados.js`, capa 4, recortada sin la leyenda (que se rehace en la diapositiva). Es un fotograma del vídeo de la ejecución |
-| 6 | `06_validacion_volumen.png` | `analisis/figuras.py` con la serie filtrada y `datos/volumen_oficial.csv` |
+| 1 | `01_portada_situacion_gee.png` | Captura de `01_datos.js`, capas 0 y 3 |
+| 2 | `02_datos_fechas_validas.png` | Gráfica de `06_analisis.js`: días con imagen y con > 95 % sin nubes |
+| 3 | `03_metodo_otsu.png` | Gráfica de `02_umbral.js`, bloque 4: Otsu de cada año y mediana |
+| 4 | `04_resultados_serie.png` | Gráfica de `06_analisis.js`: serie de superficie |
+| 5 | `05_video_minimos_gee.png` | Captura de `04_resultados.js`, capa 4, recortada sin la leyenda (que se rehace en la diapositiva). Es un fotograma del vídeo |
+| 6 | `06_validacion_volumen.png` | Gráfica de `06_analisis.js`: superficie frente a volumen |
+
+## Cifras de la presentación
+
+| Cifra | Diapositiva | Script |
+| --- | --- | --- |
+| 57 escenas L1C y 46 L2A en 2017; 2281 ha de zona JRC | 2 | `01_datos.js` |
+| 388 de 491 días con > 95 % sin nubes | 2 | `06_analisis.js` |
+| Umbral 0,156; Otsu estable en 6 de 9 años | 3 | `02_umbral.js` |
+| 1367, 674 y 517 ha; −23 % | 4 | `06_analisis.js` |
+| 516, 692 y 154 ha; diferencia a 6–8 km de la presa | 5 | `04_resultados.js` |
+| Matriz, 94,2 %, kappa 0,88, Random Forest 96,2 % | 6 | `05_validacion.js` |
+| r = 0,99 con el volumen; r = 0,986 con JRC | 6 | `06_analisis.js` |
+| −20 % de volumen; < 45 % de capacidad | 7 | `06_analisis.js` (mínimos oficiales) y `datos/volumen_oficial.csv` |
 
 ## Datos (`datos/`)
 
 | Archivo | De dónde sale | Columnas |
 | --- | --- | --- |
+| `volumen_oficial.csv` | MITECO, BD-Embalses (ver Fuentes). Se sube como asset en el paso 0 | fecha, hm3, capacidad_hm3 |
 | `giribaile_umbrales_otsu.csv` | `02_umbral.js` | anio, fecha, umbral_otsu, ha_umbral_0, ha_umbral_otsu |
-| `giribaile_serie_agua.csv` | `03_serie.js` | fecha, ha_agua, ha_valida, fraccion_valida |
-| `giribaile_jrc_mensual.csv` | `05_validacion.js` | mes, ha_agua_jrc, ha_observada_jrc |
+| `giribaile_serie_agua.csv` | Copia del asset `giribaile_serie_agua` | fecha, ha_agua, ha_valida, fraccion_valida |
+| `giribaile_jrc_mensual.csv` | Copia del asset `giribaile_jrc_mensual` | mes, ha_agua_jrc, ha_observada_jrc |
 | `giribaile_puntos_validacion.geojson` | Copia del asset de puntos de validación | clase (referencia), pred (mapa) |
-| `volumen_oficial.csv` | MITECO, BD-Embalses (ver Fuentes) | fecha, hm3, capacidad_hm3 |
 
 ## Parámetros
 
@@ -91,13 +108,13 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 | AOI | Rectángulo [-3.530, 38.060] – [-3.3493, 38.145] | Contiene toda la extensión máxima JRC: solo 2 ha de agua en la franja de 60 m del borde (el cauce a la entrada y bajo la presa) |
 | Zona de análisis | `JRC/GSW1_4/GlobalSurfaceWater`, `max_extent` | Evita contar balsas y charcas ajenas al embalse |
 | Sensor | `COPERNICUS/S2_HARMONIZED` (L1C) | En 2017 hay 57 escenas L1C y 46 L2A: L1C es el único nivel completo en todo el periodo |
-| Nubes | Cloud Score+ `cs_cdf` ≥ 0,60 | La máscara de clase |
+| Nubes | Cloud Score+ `cs_cdf` ≥ 0,60 | La máscara de las sesiones de clase (`sesion_2b.js`) |
 | Fechas válidas | > 95 % de la zona sin nubes | Método común; quedan 388 de 491 días (y 387 tras quitar 1 atípico) |
 | Índice | MNDWI | Separa agua de suelo y vegetación (Xu, 2006) |
 | Umbral | MNDWI > 0,156 | Mediana de Otsu en una fecha de agosto–septiembre de cada año. Otsu es estable en 6 de 9 años; en 2018, 2020 y 2025 el histograma no es bimodal y se desvía. Frente al umbral 0, la superficie cambia un 2–3 % |
 | Escala | 20 m | Resolución de B11; las colas son estrechas |
 | Limpieza (solo mapas del script 04) | Moda 3×3 y grupos < 25 píxeles (1 ha) | Cambia menos del 1 % (1362 frente a 1367 ha en el máximo), así que la serie va sin ella |
-| Atípicos | Fechas a más del 15 % de la mediana móvil de 45 días | Nubes o calima no enmascaradas (solo el 18/07/2025) |
+| Atípicos | Fechas a más del 15 % de la mediana de las fechas válidas a ±22,5 días | Nubes o calima no enmascaradas (solo el 18/07/2025) |
 | Exportación | EPSG:25830 (ETRS89 / UTM 30N) | Sistema oficial de la España peninsular |
 
 ## Validación
@@ -107,11 +124,16 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 - **Volumen oficial (MITECO):** r = 0,990 entre superficie y volumen en 387 fechas.
 - **Random Forest** (100 árboles; B2, B3, B4, B8, B11, B12, MNDWI y NDWI; 70 % de los puntos para entrenar y 26 para probar): 96,2 %, igual que el umbral con los mismos puntos. Su variable más importante es el MNDWI. Se mantiene el umbral: no necesita entrenamiento y se aplica igual a toda la serie.
 
-## Asset
+## Assets
 
-| Asset | Ruta | Uso |
-| --- | --- | --- |
-| Puntos de validación | `users/pablo2005casvi/giribaile_puntos_validacion` (compartido en lectura) | `ASSET_PUNTOS` en `05_validacion.js`. Copia en `datos/giribaile_puntos_validacion.geojson` |
+Todos están compartidos en lectura («Anyone can read»), así que los scripts funcionan desde cualquier cuenta.
+
+| Asset | Ruta | Lo crea | Lo usa |
+| --- | --- | --- | --- |
+| Puntos de validación | `users/pablo2005casvi/giribaile_puntos_validacion` | Fotointerpretación sobre la imagen del 05/10/2022 | `05_validacion.js` (`ASSET_PUNTOS`) |
+| Serie de superficie | `users/pablo2005casvi/giribaile_serie_agua` | `03_serie.js` | `06_analisis.js` |
+| Serie mensual de JRC | `users/pablo2005casvi/giribaile_jrc_mensual` | `05_validacion.js` | `06_analisis.js` |
+| Volúmenes oficiales | `users/pablo2005casvi/giribaile_volumen_oficial` | Subida de `datos/volumen_oficial.csv` | `06_analisis.js` |
 
 ## Limitaciones
 
@@ -122,7 +144,8 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 
 ## Fuentes
 
-- Sentinel-2: Copernicus / ESA, vía Google Earth Engine. Cloud Score+: Google.
+- Sentinel-2: Copernicus / ESA, vía Google Earth Engine.
+- Cloud Score+: Pasquarella, V. J. et al. (2023). Cloud Score+: Detecting clouds and cloud shadows in Landsat and Sentinel-2 imagery. *CVPR Workshops (EarthVision)*.
 - JRC Global Surface Water v1.4: Pekel et al. (2016), *Nature* 540, 418–422.
 - Superficie (2493 ha) y capacidad del embalse: MITECO, Inventario de Presas y Embalses.
 - Volúmenes semanales: MITECO, Boletín Hidrológico, base de datos BD-Embalses (tabla «T_Datos Embalses 1988-2026», datos provisionales), descargada el 03/12/2026 de https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html. La capacidad oficial pasa de 475 a 491 hm³ el 04/10/2022.
