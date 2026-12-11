@@ -98,7 +98,24 @@ print('Meses comparables con JRC:', meses.size());
 print('Diferencia media S2 − JRC (ha):', meses.aggregate_mean('dif'));
 print('Correlación con JRC r:', meses.reduceColumns(ee.Reducer.pearsonsCorrelation(), ['ha_s2', 'ha_agua_jrc']).get('correlation'));
 
-// ===== 5. GRÁFICAS (las 4 de la presentación) =================================
+// ===== 5. GRÁFICAS (las de la presentación) ==================================
+// Letra grande para que se lea en la diapositiva: se descargan con el botón ↗
+// (pestaña nueva) → Download PNG, con la ventana del navegador maximizada.
+var LETRA = 44;
+function ejes(titulo) {
+  return {title: titulo, textStyle: {fontSize: LETRA}, titleTextStyle: {fontSize: LETRA, italic: false}};
+}
+var BASE = {
+  fontSize: LETRA, titleTextStyle: {fontSize: LETRA, bold: true},
+  legend: {position: 'top', textStyle: {fontSize: LETRA}},
+  chartArea: {left: 190, top: 150, right: 40, bottom: 120}
+};
+function opciones(extra) {
+  var o = JSON.parse(JSON.stringify(BASE));
+  Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+  return o;
+}
+
 // Diapositiva 2: días con imagen y días válidos por año
 var porAnio = ee.FeatureCollection(ee.List.sequence(2017, 2025).map(function (y) {
   var f = ee.Filter.calendarRange(y, y, 'year');
@@ -106,21 +123,29 @@ var porAnio = ee.FeatureCollection(ee.List.sequence(2017, 2025).map(function (y)
     dias: todas.filter(f).size(), validos: validas.filter(f).size()});
 }));
 print(ui.Chart.feature.byFeature({features: porAnio, xProperty: 'anio', yProperties: ['dias', 'validos']})
-  .setChartType('ColumnChart').setOptions({
-    title: 'Días con imagen y con > 95 % sin nubes · Sentinel-2 L1C, 2017–2025',
-    vAxis: {title: 'días'}, colors: ['c9d6e2', '1f6fb2']}));
+  .setChartType('ColumnChart').setOptions(opciones({
+    title: 'Sentinel-2 L1C 2017–2025: días con imagen y sin nubes',
+    vAxis: (function () { var v = ejes('días'); v.viewWindow = {min: 0}; return v; })(), hAxis: ejes(''),
+    series: {0: {labelInLegend: 'días con imagen', color: 'c9d6e2'},
+             1: {labelInLegend: '> 95 % sin nubes (Cloud Score+)', color: '1f6fb2'}}
+  })));
 
-// Diapositiva 3: la dibuja ya 02_umbral.js (bloque 4)
+// Diapositiva 3: la dibuja 02_umbral.js (bloque 4)
 
 // Diapositiva 4: serie de superficie
 print(ui.Chart.feature.byFeature({features: serie, xProperty: 'system:time_start', yProperties: ['ha_agua']})
-  .setChartType('LineChart').setOptions({
-    title: 'Superficie de agua · Sentinel-2 L1C · MNDWI > 0,156',
-    vAxis: {title: 'ha', viewWindow: {min: 0}}, legend: {position: 'none'}, colors: ['1f6fb2']}));
+  .setChartType('LineChart').setOptions(opciones({
+    title: 'Superficie de agua · Sentinel-2 L1C, 2017–2025',
+    vAxis: (function () { var v = ejes('ha de agua'); v.viewWindow = {min: 0}; return v; })(),
+    hAxis: ejes(''), lineWidth: 4,
+    legend: {position: 'none'}, colors: ['1f6fb2']
+  })));
 
 // Diapositiva 6: superficie frente a volumen
 print(ui.Chart.feature.byFeature({features: unidas, xProperty: 'hm3', yProperties: ['ha_agua']})
-  .setChartType('ScatterChart').setOptions({
-    title: 'Superficie (Sentinel-2) frente a volumen (MITECO), 2017–2025',
-    hAxis: {title: 'hm³'}, vAxis: {title: 'ha'}, legend: {position: 'none'},
-    trendlines: {0: {color: 'c2410c'}}, colors: ['1f6fb2']}));
+  .setChartType('ScatterChart').setOptions(opciones({
+    title: 'Sentinel-2 L1C frente a volumen MITECO, 2017–2025',
+    hAxis: ejes('volumen MITECO (hm³)'), vAxis: ejes('superficie (ha)'), pointSize: 8,
+    legend: {position: 'none'}, colors: ['1f6fb2'],
+    trendlines: {0: {color: 'c2410c', lineWidth: 4}}
+  })));
