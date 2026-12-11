@@ -12,7 +12,7 @@
  *   FECHA_MIN_1820   fecha de mínima superficie de 2018–2020
  *   FECHA_MIN_2224   fecha de mínima superficie de 2022–2024
  *
- * Es el script del vídeo (diapositiva 5):
+ * Genera el mapa de la diapositiva 5:
  *   - superficie con limpieza en las tres fechas (1362, 670 y 516 ha)
  *   - mapa de comparación de los dos mínimos (516, 692 y 154 ha) con leyenda
  *     (captura: figuras/05_video_minimos_gee.png)
