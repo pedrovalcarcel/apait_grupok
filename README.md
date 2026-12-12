@@ -135,6 +135,10 @@ Todos están compartidos en lectura («Anyone can read»), así que los scripts 
 | Serie mensual de JRC | `users/pablo2005casvi/giribaile_jrc_mensual` | `05_validacion.js` | `06_analisis.js` |
 | Volúmenes oficiales | `users/pablo2005casvi/giribaile_volumen_oficial` | Subida de `datos/volumen_oficial.csv` | `06_analisis.js` |
 
+Para reproducirlo desde otra cuenta no hay que crear ni cambiar nada: los scripts 05 y 06 leen estos assets directamente. Las exportaciones `toAsset` de `03_serie.js` y `05_validacion.js` solo sirven para crearlos la primera vez; si se lanzan desde otra cuenta, la tarea falla porque no se puede escribir en `users/pablo2005casvi/` y los assets ya existen. No afecta a ningún resultado. Para regenerarlos en una cuenta propia, basta con cambiar `pablo2005casvi` por el usuario de esa cuenta en el `assetId` de los scripts 03 y 05 y en las rutas de `06_analisis.js`, y subir `datos/volumen_oficial.csv` como asset (paso 0).
+
+Las exportaciones `toDrive` de `02_umbral.js` y `04_resultados.js` se guardan en el Google Drive de quien las lance, en una carpeta `APAIT_GrupoK` que GEE crea si no existe.
+
 ## Limitaciones
 
 - En la orilla, los píxeles de 20 m mezclan agua y tierra: el mapa subestima un poco el agua (también frente a JRC).
