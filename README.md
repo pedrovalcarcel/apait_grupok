@@ -28,7 +28,7 @@ Sentinel-2 L1C + Cloud Score+ → mosaico de cada día → MNDWI = (B3 − B11) 
 
 ```
 scripts/   6 scripts de Google Earth Engine (se ejecutan en el Code Editor, en orden)
-datos/     copias en CSV de las tablas y de los puntos, y los volúmenes oficiales del MITECO
+datos/     los volúmenes oficiales del MITECO y una copia de los puntos de validación
 figuras/   las imágenes de la presentación (gráficas y capturas de GEE), numeradas por diapositiva
 ```
 
@@ -40,7 +40,7 @@ Todo se ejecuta en el [Code Editor](https://code.earthengine.google.com/): se pe
 | --- | --- | --- |
 | 0 | Subir `datos/volumen_oficial.csv` como asset de tabla (Assets → NEW → CSV file) | Asset `giribaile_volumen_oficial` |
 | 1 | `scripts/01_datos.js` | Zona JRC (2281 ha) y comprobación del AOI; escenas L1C y L2A por año |
-| 2 | `scripts/02_umbral.js` + Tasks | Histograma y Otsu frente al umbral 0; Otsu de cada año, su mediana (0,156) y la gráfica de la diapositiva 3 → `datos/giribaile_umbrales_otsu.csv` |
+| 2 | `scripts/02_umbral.js` + Tasks | Histograma y Otsu frente al umbral 0; Otsu de cada año, su mediana (0,156) y la gráfica de la diapositiva 3 → `giribaile_umbrales_otsu` (CSV en Drive) |
 | 3 | `scripts/03_serie.js` + Tasks | Superficie de agua de los 491 días con imagen → asset `giribaile_serie_agua` |
 | 4 | `scripts/05_validacion.js` + Tasks | Matriz de confusión, acuerdo con JRC, Random Forest → asset `giribaile_jrc_mensual` |
 | 5 | `scripts/06_analisis.js` | Filtrado de la serie, fechas clave, comparación con el MITECO y con JRC, y las gráficas de las diapositivas 2, 4 y 6 |
@@ -96,9 +96,6 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 | Archivo | De dónde sale | Columnas |
 | --- | --- | --- |
 | `volumen_oficial.csv` | MITECO, BD-Embalses (ver Fuentes). Se sube como asset en el paso 0 | fecha, hm3, capacidad_hm3 |
-| `giribaile_umbrales_otsu.csv` | `02_umbral.js` | anio, fecha, umbral_otsu, ha_umbral_0, ha_umbral_otsu |
-| `giribaile_serie_agua.csv` | Copia del asset `giribaile_serie_agua` | fecha, ha_agua, ha_valida, fraccion_valida |
-| `giribaile_jrc_mensual.csv` | Copia del asset `giribaile_jrc_mensual` | mes, ha_agua_jrc, ha_observada_jrc |
 | `giribaile_puntos_validacion.geojson` | Copia del asset de puntos de validación | clase (referencia), pred (mapa) |
 
 ## Parámetros
