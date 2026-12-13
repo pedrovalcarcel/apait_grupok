@@ -14,7 +14,7 @@ Autores: Pablo Álvarez Avendaño · Javier Ustáriz García · Pedro Valcárcel
 | --- | --- | --- | --- |
 | Máximo 2017-2025 | 04/05/2019 | 1367 ha (55 % de 2493 ha) |213 hm³ (29/05/2018) |
 | Mínimo 2018-2020 | 15/10/2020 | 674 ha | 75 hm³ (20/10/2020) |
-| Mínimo 2022-2024 | 05/10/2022 | 517 ha (−23 %) | 60 hm³ (13/09/2022, −20 %) |
+| Mínimo 2022-2024 | 05/10/2022 | 517 ha (-23 %) | 60 hm³ (13/09/2022, -20 %) |
 
 - **2018-2020 no fue un periodo bajo entero:** 2018 es el año más alto de la serie; el nivel bajo llega en la segunda mitad de 2019 y en 2020.
 - **La sequía de 2022-2024 fue más intensa:** el mínimo de 2022 tiene un 23 % menos de superficie y un 20 % menos de volumen que el de 2020. En 2022 se secaron además 154 ha de la cubeta norte, a 6-8 km de la presa.
@@ -22,7 +22,7 @@ Autores: Pablo Álvarez Avendaño · Javier Ustáriz García · Pedro Valcárcel
 
 ## Método
 
-Sentinel-2 L1C + Cloud Score+ -> mosaico de cada día -> MNDWI = (B3 − B11) / (B3 + B11) dentro de la extensión máxima histórica de JRC -> agua si MNDWI > 0,156 (mediana del umbral de Otsu de 9 finales de verano) -> hectáreas por fecha, solo con fechas con más del 95 % de la zona sin nubes -> mapas de los mínimos y de frecuencia de agua -> validación con puntos fotointerpretados, JRC mensual y volúmenes oficiales del MITECO. Todo el trabajo se hace en Google Earth Engine: las tablas intermedias se guardan como assets y el análisis de la serie y las gráficas salen de `06_analisis.js`.
+Sentinel-2 L1C + Cloud Score+ -> mosaico de cada día -> MNDWI = (B3 - B11) / (B3 + B11) dentro de la extensión máxima histórica de JRC -> agua si MNDWI > 0,156 (mediana del umbral de Otsu de 9 finales de verano) -> hectáreas por fecha, solo con fechas con más del 95 % de la zona sin nubes -> mapas de los mínimos y de frecuencia de agua -> validación con puntos fotointerpretados, JRC mensual y volúmenes oficiales del MITECO. Todo el trabajo se hace en Google Earth Engine: las tablas intermedias se guardan como assets y el análisis de la serie y las gráficas salen de `06_analisis.js`.
 
 ## Estructura
 
@@ -59,7 +59,7 @@ Las gráficas se descargan desde la consola con el botón (pestaña nueva) -> **
 | `03_serie.js` | Escenas, días y superficie de la zona | | `giribaile_serie_agua` (asset) |
 | `04_resultados.js` | Superficie con limpieza en las tres fechas; ha por categoría; ha por tramo y su gráfica | 4 Comparación de los dos mínimos · 6a Frecuencia de agua 2017-2025 · 6b Diferencia de frecuencia · 7 Presa (+ leyenda) | `giribaile_categorias_minimos` (GeoTIFF) |
 | `05_validacion.js` | Matriz, exactitudes, kappa; ha de acuerdo con JRC; Random Forest | 1 Imagen de validación · 3 Errores · 5 Acuerdo con JRC | `giribaile_jrc_mensual` (asset) |
-| `06_analisis.js` | Días válidos y atípicos; fechas clave y −23 %; mínimos oficiales, r y recta con el volumen; comparación con JRC | | |
+| `06_analisis.js` | Días válidos y atípicos; fechas clave y -23 %; mínimos oficiales, r y recta con el volumen; comparación con JRC | | |
 
 ### Por qué hay un asset intermedio
 
@@ -85,11 +85,11 @@ Cada archivo de `figuras/` es una imagen de la presentación, y su número es el
 | 57 escenas L1C y 46 L2A en 2017; 2281 ha de zona JRC | 2 | `01_datos.js` |
 | 388 de 491 días con > 95 % sin nubes | 2 | `06_analisis.js` |
 | Umbral 0,156; Otsu estable en 6 de 9 años | 3 | `02_umbral.js` |
-| 1367, 674 y 517 ha; −23 % | 4 | `06_analisis.js` |
+| 1367, 674 y 517 ha; -23 % | 4 | `06_analisis.js` |
 | 516, 692 y 154 ha; diferencia a 6-8 km de la presa | 5 | `04_resultados.js` |
 | Matriz, 94,2 %, kappa 0,88, Random Forest 96,2 % | 6 | `05_validacion.js` |
 | r = 0,99 con el volumen; r = 0,986 con JRC | 6 | `06_analisis.js` |
-| −20 % de volumen; < 45 % de capacidad | 7 | `06_analisis.js` (mínimos oficiales) y `datos/volumen_oficial.csv` |
+| -20 % de volumen; < 45 % de capacidad | 7 | `06_analisis.js` (mínimos oficiales) y `datos/volumen_oficial.csv` |
 
 ## Datos (`datos/`)
 
